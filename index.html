@@ -1,10 +1,8 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dip Book</title>
 <style>
 :root{
@@ -29,13 +27,18 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
 section{margin-top:22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .card h3{margin:0 0 8px;font-size:1rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sold{font-weight:700;color:var(--accent)}
 input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 8px;width:100%;min-width:0}
 input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .prow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
 .prow.head{font-size:.75rem;color:var(--muted);margin-bottom:2px}
-button.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:9px 14px;cursor:pointer;min-height:40px}
+.prow .out{text-align:right;font-weight:600;padding-right:2px}
+.x{border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0}
+button.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:9px 14px;cursor:pointer}
 button.btn.primary{background:var(--accent);color:var(--accent-ink)}
-button.btn.small{padding:7px 12px;font-size:.88rem;min-height:38px}
+button.btn.small{padding:5px 10px;font-size:.85rem}
+.adj{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;color:var(--muted)}
+.adj input{max-width:130px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{border-bottom:1px solid var(--line);padding:6px;text-align:right;font-size:.95rem}
 th{font-size:.85rem;background:var(--calc)}
@@ -43,61 +46,40 @@ th:first-child,td:first-child{text-align:left;width:38%}
 td.calc{background:var(--calc);font-weight:600}
 td small{display:block;color:var(--muted);font-weight:400;font-size:.72rem}
 td input{padding:7px 5px;text-align:right}
+tr.key td{font-weight:700}
 .neg{color:var(--loss)} .pos{color:var(--gain)}
 input.neg{color:var(--loss)} input.pos{color:var(--gain)}
 .blend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.blend label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
+.blend label{font-size:.85rem;color:var(--muted)}
 .mix td,.mix th{font-size:.9rem}
 .note{font-size:.85rem;margin:8px 2px;color:var(--loss);font-weight:600}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:env(safe-area-inset-top,0px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#cam[hidden]{display:none}
+#cam video{flex:1;min-height:0;width:100%;object-fit:contain}
+label.btn[hidden]{display:none}
+label.btn{display:inline-block}
+label.btn{position:relative;overflow:hidden}
+label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .stat{font-size:.85rem;color:var(--muted);margin:8px 0 0;min-height:1.2em}
 .stat.err{color:var(--loss)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
 .scan td input{text-align:right}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem}
-.camhint{font-size:.82rem;color:var(--muted);margin:6px 0 0}
-input.auto.edited{background:#FFF3CD;border-color:#D9A441}
-@media (prefers-color-scheme: dark){ input.auto.edited{background:#3A2F14;border-color:#8A6D2B} }
-select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 8px;width:100%;min-width:0}
-select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-.api-grid{display:grid;grid-template-columns:1fr;gap:8px}
-@media(min-width:560px){.api-grid{grid-template-columns:170px 1fr}}
-.api-grid label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
-.api-note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
-.api-note a{color:var(--accent)}
-.mode-grid{display:grid;grid-template-columns:1fr;gap:8px}
-.mode-grid label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
-.privacy{font-size:.9rem;margin:8px 0 0}
-.privacy strong{color:var(--gain)}
-
-/* ---- camera overlay ---- */
-#cam{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
-#cam[hidden]{display:none}
-#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:8px}
-.cam-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px}
-.cam-top strong{font-size:1rem}
-.cam-top .cam-sub{font-size:.82rem;opacity:.75;font-weight:400;display:block}
-.cam-close{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;width:44px;height:44px;font-size:1.25rem;cursor:pointer;flex:none}
-.cam-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;min-height:20px;align-items:center}
-.cam-thumbs img{width:52px;height:52px;object-fit:cover;border-radius:6px;border:2px solid rgba(255,255,255,.5);flex:none}
-.cam-thumbs .cam-count{font-size:.85rem;opacity:.85}
-.cam-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
-.cam-actions button{font:inherit;font-weight:700;border-radius:10px;cursor:pointer;min-height:48px;padding:10px 14px}
-#camCapture{flex:1;background:#fff;color:#111;border:0;font-size:1rem}
-#camRead{background:var(--accent);color:#fff;border:0;flex:1}
-#camRead:disabled{opacity:.45}
-#camGallery{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
-.cam-msg{font-size:.85rem;min-height:1.2em;padding:4px 2px;opacity:.9}
-.cam-msg.err{color:#FFB4A2;opacity:1}
-#camFallback{padding:18px 2px 4px}
-#camFallback p{font-size:.95rem;opacity:.9;margin:0 0 4px}
-#camOpenApp{flex:1;background:#fff;color:#111;border:0;font-size:1rem}
-#camGallery2{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
 </style>
 </head>
 <body>
 <main>
-<header><div><h1>Pump Totals</h1></div></header>
+<header><h1>Pump Totals</h1></header>
+<div class="card" id="keyBox">
+  <h3><span>Photo Reading Setup</span><button class="btn small" id="srcToggle" type="button"></button></h3>
+  <label class="sub" for="apiKey" style="display:block;margin:0 0 4px">Api Key</label>
+  <div class="btns" style="flex-wrap:nowrap">
+    <input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-...">
+    <button class="btn small primary" id="keySave" type="button">Save</button>
+  </div>
+  <p class="stat" id="keyStatus" role="status"></p>
+</div>
 
 <section>
   <h2>1. Pump Meter Readings</h2>
@@ -120,7 +102,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 </section>
 
 <section>
-  <h2>2. Sales</h2>
+  <h2>2. Sales </h2>
   <div class="blend card">
     <div><label for="bPlus">Midgrade: % Ultra 94</label><input id="bPlus" inputmode="decimal"></div>
     <div><label for="bSuper">Super Clean 91: % Ultra 94</label><input id="bSuper" inputmode="decimal"></div>
@@ -144,117 +126,15 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
   <div id="warn"></div>
 </section>
 
-<section>
-  <h2>4. Photo Reading</h2>
-  <div class="card" id="deviceCard">
-    <div class="mode-grid">
-      <div>
-        <label for="readMode">Where photos are read</label>
-        <select id="readMode">
-          <option value="device">Device</option>
-          <option value="cloud">Gemini</option>
-        </select>
-      </div>
-    </div>
-  </div>
-  <div class="card" id="freeCard" style="border-color:var(--gain)">
-    
-  </div>
-  <div class="card" id="apiCard">
-    <div class="api-grid">
-      <div>
-        <label for="apiProvider">Service</label>
-        <select id="apiProvider">
-          <option value="gemini">Google Gemini — FREE (no card needed)</option>
-          <option value="anthropic">Claude (Anthropic) — paid</option>
-          <option value="openai">OpenAI — paid</option>
-        </select>
-      </div>
-      <div>
-        <label for="apiKey">API key — saved on this device only</label>
-        <input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste free Gemini key (AIza…) or other key">
-      </div>
-    </div>
-    <div class="btns" style="margin-top:10px">
-      <button class="btn small primary" id="apiSave">Save Key</button>
-      <button class="btn small" id="apiTest">Test Key</button>
-      <button class="btn small" id="apiClear">Remove Key</button>
-    </div>
-    <p class="stat" id="apiStatus" role="status"></p>
-    <p class="api-note" id="apiGetKey">Get a key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><strong>Gemini</strong></a> ·
-  </div>
-</section>
-
 <div class="bar">
   <button class="btn primary" id="report">Summary</button>
   <button class="btn" id="reset">Clear All</button>
-  <button class="btn" id="download">Download HTML</button>
 </div>
 <pre id="out" hidden></pre>
 </main>
 
-<!-- Camera overlay: live rear camera, not the gallery -->
-<div id="cam" hidden role="dialog" aria-modal="true" aria-label="Photo">
-  <div class="cam-top">
-    <div><strong id="camTitle">Click</strong></div>
-    <button class="cam-close" id="camClose" aria-label="Close">✕</button>
-  </div>
-  <video id="camVideo" autoplay playsinline muted></video>
-  <canvas id="camCanvas" hidden></canvas>
-  <div id="camFallback" hidden>
-    <div class="cam-actions">
-      <button id="camOpenApp" type="button">Click</button>
-      <button id="camGallery2" type="button">Gallery</button>
-    </div>
-  </div>
-  <div class="cam-thumbs" id="camThumbs"><span class="cam-count">No photos yet</span></div>
-  <p class="cam-msg" id="camMsg" role="status"></p>
-  <div class="cam-actions" id="camMainActions">
-    <button id="camCapture">Click</button>
-    <button id="camRead" disabled>Read</button>
-    <button id="camGallery">Gallery instead</button>
-  </div>
-</div>
-
-<!-- capture="environment" forces the system camera (rear) instead of the gallery on phones -->
-<input type="file" id="picker" accept="image/*" capture="environment" multiple style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01" tabindex="-1" aria-hidden="true">
-
-<!-- On-device reader: the engine is downloaded once from this CDN; photos themselves are never sent anywhere -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<input type="file" id="picker" accept="image/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <script>
-/* ================================================================
-   ★★★  EDIT HERE — YOUR CLAUDE API KEY  ★★★
-
-   This file has a FAKE key below on purpose, so you can replace it.
-
-   HOW TO REPLACE IT:
-   1. Open this file (dip-book.html / index.html) in Notepad,
-      TextEdit, or any text editor.
-   2. Search for:  FAKE-KEY
-      You will find the line starting with  const MY_API_KEY =
-   3. Delete only the fake text between the quotes on that
-      line and paste your REAL Claude key in its place.
-      Your real key also starts with  sk-ant-  but is much longer.
-   4. Save the file, then upload it to GitHub as index.html.
-
-   Example after you replace it (do NOT use this example):
-          const MY_API_KEY = "sk-ant-api03-...your-long-real-key...";
-
-   After you replace it, open section "4. Photo Reading" in the
-   app, set "Where photos are read" to
-   "Sent to a reading service — most accurate" — the app will
-   use this built-in key automatically. No need to paste it
-   in the app's key box.
-
-   WARNING: If you upload a file containing your REAL key to a
-   PUBLIC GitHub repo, anyone can see and use that key and
-   Anthropic will charge your account. Use a PRIVATE repo,
-   or leave the fake key in the GitHub file and paste your
-   real key only inside the app on your phone instead.
-   ================================================================ */
-const MY_API_KEY = "sk-ant-FAKE-KEY-REPLACE-WITH-YOUR-REAL-KEY";
-const MY_API_PROVIDER = "anthropic"; // Claude — leave this as "anthropic"
-
 const GRADES=[
   {k:'ultra',n:'Ultra 94'},{k:'super',n:'Super Clean 91'},{k:'plus',n:'Midgrade (Plus)'},
   {k:'regular',n:'Regular (E-10)'},{k:'diesel',n:'Diesel'}];
@@ -276,6 +156,7 @@ const rnd=n=>Math.round(n*100)/100;
 const fmt=n=>rnd(n).toLocaleString(undefined,{maximumFractionDigits:2});
 const sgn=n=>(n>0?'+':'')+fmt(n);
 
+/* ---------- storage (works inside Claude; skipped elsewhere) ---------- */
 async function save(){try{localStorage.setItem('dipbook-state',JSON.stringify(S))}catch(e){}}
 async function load(){
   try{
@@ -290,9 +171,10 @@ async function load(){
   }catch(e){}
 }
 
-const ovBox=(id,label)=>'<input class="auto" data-ov="'+id+'" aria-label="'+label+'" inputmode="text" autocomplete="off">';
+/* ---------- auto-filled but editable boxes ---------- */
+const ovBox=(id,label)=>`<input class="auto" data-ov="${id}" aria-label="${label}" inputmode="text" autocomplete="off">`;
 function eff(id,auto,signed){
-  const el=document.querySelector('[data-ov="'+id+'"]');
+  const el=document.querySelector(`[data-ov="${id}"]`);
   const o=S.ov[id],over=has(o);
   let val=over?num(o):auto;
   if(el){
@@ -304,21 +186,23 @@ function eff(id,auto,signed){
   return val;
 }
 
+/* ---------- pumps ---------- */
 function renderPumps(){
   const box=document.getElementById('pumps');box.innerHTML='';
   GRADES.forEach(g=>{
     const p=S.pumps[g.k][0];
     const c=document.createElement('div');c.className='card';
-    c.innerHTML='<h3><span>'+g.n+'</span></h3>'+
-      '<div class="prow head"><span>Yesterday</span><span>Today</span><span>Sold</span></div>'+
-      '<div class="prow"><input aria-label="'+g.n+' yesterday" inputmode="decimal" value="'+p.y+'" data-f="y">'+
-        '<input aria-label="'+g.n+' today" inputmode="decimal" value="'+p.t+'" data-f="t">'+
-        ovBox('sold-'+g.k,g.n+' sold')+'</div>';
+    c.innerHTML=`<h3><span>${g.n}</span></h3>
+      <div class="prow head"><span>Yesterday</span><span>Today</span><span>Sold</span></div>
+      <div class="prow"><input aria-label="${g.n} yesterday" inputmode="decimal" value="${p.y}" data-f="y">
+        <input aria-label="${g.n} today" inputmode="decimal" value="${p.t}" data-f="t">
+        ${ovBox('sold-'+g.k,g.n+' sold')}</div>`;
     c.querySelectorAll('input[data-f]').forEach(inp=>inp.addEventListener('input',()=>{p[inp.dataset.f]=inp.value;calc()}));
     box.appendChild(c);
   });
 }
 
+/* ---------- tank table ---------- */
 function renderTank(){
   const rows=[
     ['1. Total Quantity','<small>Opening + Purchases</small>','in','total'],
@@ -331,14 +215,15 @@ function renderTank(){
   const tb=document.getElementById('tank');tb.innerHTML='';
   rows.forEach(([label,hint,type,key])=>{
     const tr=document.createElement('tr');
-    tr.innerHTML='<td>'+label+hint+'</td>'+TANKS.map(t=>type==='in'
-      ?'<td><input inputmode="text" autocomplete="off" aria-label="'+label+' '+t.n+'" data-t="'+t.k+'" data-f="'+key+'" value="'+(S.tank[t.k][key]||'')+'"></td>'
-      :'<td>'+ovBox(key+'-'+t.k,label+' '+t.n)+'</td>').join('');
+    tr.innerHTML=`<td>${label}${hint}</td>`+TANKS.map(t=>type==='in'
+      ?`<td><input inputmode="text" autocomplete="off" aria-label="${label} ${t.n}" data-t="${t.k}" data-f="${key}" value="${S.tank[t.k][key]||''}"></td>`
+      :`<td>${ovBox(key+'-'+t.k,label+' '+t.n)}</td>`).join('');
     tb.appendChild(tr);
   });
   tb.querySelectorAll('input[data-f]').forEach(i=>i.addEventListener('input',()=>{S.tank[i.dataset.t][i.dataset.f]=i.value;calc()}));
 }
 
+/* ---------- calculation ---------- */
 let R={sold:{},grand:{},tank:{}};
 function calc(){
   const sold={};
@@ -369,21 +254,66 @@ function calc(){
     const l8=eff('l8-'+t.k,has(d.close)?num(d.close)-l6:null,true);
     const l10=eff('l10-'+t.k,l8!==null?l8+num(d.bf):null,true);
     R.tank[t.k]={l4,l5,l6,l8,l10};
-    if(l8!==null&&l8<-200)warns.push(t.n+': loss of '+fmt(-l8)+' L today is over 200 L. Three days in a row means notifying Petro-Canada.');
+    if(l8!==null&&l8<-200)warns.push(`${t.n}: loss of ${fmt(-l8)} L today is over 200 L. Three days in a row means notifying Petro-Canada.`);
   });
-  document.getElementById('warn').innerHTML=warns.map(w=>'<p class="note">'+w+'</p>').join('');
+  document.getElementById('warn').innerHTML=warns.map(w=>`<p class="note">${w}</p>`).join('');
   save();
 }
 
+/* editable grey boxes */
 document.addEventListener('input',e=>{
   const id=e.target.dataset&&e.target.dataset.ov;
   if(id){S.ov[id]=e.target.value;calc()}
 });
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ov)calc()});
 
-/* ---------- photo reading through Claude ---------- */
+
+/* ---------- photo scanning ---------- */
 const SCAN_KEYS=['ultra','super','plus','regular','diesel'];
 let SAMPLE=null,LIM=null,SCAN_OK=false;
+const KEY_NAME='dipbook-apikey';
+const getKey=()=>{try{return localStorage.getItem(KEY_NAME)||''}catch(e){return ''}};
+function refreshReady(){
+  const ready=!!getKey()||SCAN_OK;
+  const msg=ready?'Ready. Choose Photos.':'Add Your Api Key At The Top To Read Photos.';
+  status('pumpStatus',msg,!ready);status('dipStatus',msg,!ready);
+  const k=document.getElementById('keyStatus');
+  k.textContent=getKey()?'Api Key Saved On This Device Only.':'No Api Key Saved.';
+}
+document.getElementById('keySave').onclick=()=>{
+  const v=document.getElementById('apiKey').value.trim();
+  try{if(v){localStorage.setItem(KEY_NAME,v)}else{localStorage.removeItem(KEY_NAME)}}catch(e){
+    status('keyStatus','This Browser Would Not Save The Key',true);return}
+  document.getElementById('apiKey').value='';
+  refreshReady();
+};
+
+/* read photos straight from the Anthropic API with your own key */
+function toJpegB64(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,1800/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej({code:'bad_image',message:'Could not open that photo'})};
+    img.src=url;
+  });
+}
+async function apiRead(prompt,files){
+  const key=getKey();
+  const imgs=await Promise.all(files.map(async f=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await toJpegB64(f)}})));
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:600,messages:[{role:'user',content:[...imgs,{type:'text',text:prompt}]}]})
+  });
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw {code:'api_'+r.status,message:(j.error&&j.error.message)||'Request failed'};
+  return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\\n');
+}
 (async()=>{
   try{
     if(window.claude&&claude.use){
@@ -393,79 +323,8 @@ let SAMPLE=null,LIM=null,SCAN_OK=false;
   }catch(e){}
   const ok=!!(SAMPLE&&LIM&&LIM.images);
   SCAN_OK=ok;
-  refreshScanAvailability();
+  refreshReady();
 })();
-
-/* ---------- photo reading anywhere: your own API key ----------
-   Inside Muse the built-in reading above is used. Anywhere else
-   (GitHub Pages, a downloaded copy, any static host) the page calls
-   the provider directly with the key saved on this device only. */
-const API_STORE='dipbook-api-v1';
-const MODE_STORE='dipbook-readmode';
-function hasBuiltInKey(){
-  return typeof MY_API_KEY==='string' && MY_API_KEY.trim().length>10 && MY_API_KEY.indexOf('FAKE-KEY')===-1 && MY_API_KEY.indexOf('REPLACE-WITH')===-1;
-}
-function getApiCfg(){
-  // 1) Key built into the code at the top of this file (MY_API_KEY) wins,
-  //    so a GitHub copy with a replaced key works with no setup in the app.
-  if(hasBuiltInKey())return {provider:(typeof MY_API_PROVIDER==='string'&&MY_API_PROVIDER)||'anthropic',key:MY_API_KEY.trim(),builtIn:true};
-  // 2) Otherwise fall back to a key pasted in the app and saved on this device.
-  try{const raw=localStorage.getItem(API_STORE);if(!raw)return null;const o=JSON.parse(raw);if(o&&o.key)return o}catch(e){}
-  return null;
-}
-function hasApiKey(){return !!getApiCfg()}
-function providerName(){const c=getApiCfg();if(!c)return 'Claude';if(c.provider==='openai')return 'OpenAI';if(c.provider==='gemini')return 'Gemini (free)';return 'Claude'}
-function providerLabel(p){if(p==='openai')return 'OpenAI';if(p==='gemini')return 'Gemini (free)';return 'Claude'}
-/* Reading mode: 'device' (default) = photos are read on this phone and never
-   leave it. 'cloud' = photos are sent to Claude inside Muse, or to the
-   service for the saved key, which is more accurate on blurry displays. */
-function getReadMode(){
-  const sel=document.getElementById('readMode');
-  if(sel&&sel.value)return sel.value;
-  try{return localStorage.getItem(MODE_STORE)||'device'}catch(e){return 'device'}
-}
-function useDeviceReading(){return getReadMode()!=='cloud'}
-function refreshScanAvailability(){
-  // On-phone reading is always available, so photo buttons never dead-end.
-  status('pumpStatus','');status('dipStatus','');
-  refreshApiUI();
-}
-function refreshApiUI(){
-  const modeSel=document.getElementById('readMode');
-  if(modeSel){try{const saved=localStorage.getItem(MODE_STORE);if(saved)modeSel.value=saved}catch(e){}}
-  const dev=document.getElementById('deviceStatus');
-  if(dev){
-    dev.textContent=useDeviceReading()
-      ?'Ready — photos will be read on this phone and stay here.'
-      :'Photos will be sent to the reading service below (or Claude inside Muse) to be read.';
-    dev.className='stat';
-  }
-  const builtInState=document.getElementById('builtInState');
-  const builtInHelp=document.getElementById('builtInHelp');
-  if(builtInState){
-    if(hasBuiltInKey()){
-      builtInState.textContent='real key found in the code (ends '+String(MY_API_KEY).trim().slice(-4)+') — it will be used automatically.';
-      if(builtInHelp)builtInHelp.textContent='This copy is ready for GitHub: set reading above to “Sent to a reading service” and photos will be read with the key built into the file. Warning: anyone who can see this file on GitHub can see that key — use a private repo.';
-    }else{
-      builtInState.textContent='still the fake placeholder — not a real key yet.';
-      if(builtInHelp)builtInHelp.textContent='This copy still has the fake placeholder key in its code. Download this file, search the code for FAKE-KEY, replace the fake text on the MY_API_KEY line with your real Claude key, save, and upload that copy to GitHub. Or paste your key in the box below instead — it stays only on this device.';
-    }
-  }
-  const el=document.getElementById('apiStatus');if(!el)return;
-  const cfg=getApiCfg();
-  const sel=document.getElementById('apiProvider'),inp=document.getElementById('apiKey');
-  if(cfg){
-    if(sel)sel.value=cfg.provider||'anthropic';
-    if(inp){inp.value='';inp.placeholder=cfg.builtIn?('Built-in key in code (ends '+String(cfg.key).slice(-4)+') — box below is optional'):('Key saved (ends '+String(cfg.key).slice(-4)+') — paste a new key to replace')}
-  }
-  if(useDeviceReading())el.textContent='Not needed right now — reading is set to on this phone, so no key is used and no photo is sent anywhere. For free + accurate, add the free Gemini key below and switch reading to the sent option.';
-  else if(cfg&&cfg.builtIn)el.textContent='Ready — photo reading works anywhere with the Claude key built into this file’s code.';
-  else if(SCAN_OK&&!cfg)el.textContent='Ready — photos read automatically inside Muse. For GitHub / anywhere else, add the free Gemini key below — no money needed.';
-  else if(cfg)el.textContent='Ready — photo reading works anywhere with your '+providerLabel(cfg.provider)+' key.'+(cfg.provider==='gemini'?' This key is free — no payment needed.':'');
-  else el.textContent='No key saved yet. Easiest free way: get the free Gemini key from aistudio.google.com/apikey (no card), paste it below and Save. Or switch reading above to “On this phone” — also free.';
-  el.className='stat';
-}
-function apiStatusMsg(msg,err){const e=document.getElementById('apiStatus');if(!e)return;e.textContent=msg;e.className='stat'+(err?' err':'')}
 
 const toNum=v=>{
   if(typeof v==='number')return isFinite(v)?v:null;
@@ -474,9 +333,10 @@ const toNum=v=>{
 };
 function syncScan(){
   document.querySelectorAll('input[data-s]').forEach(i=>{
-    const parts=i.dataset.s.split(':');i.value=S.scan[parts[0]][parts[1]][parts[2]]||'';
+    const [d,sd,k]=i.dataset.s.split(':');i.value=S.scan[d][sd][k]||'';
   });
 }
+/* front + back added together, decimals dropped (3.66 becomes 3) */
 function applyScan(){
   GRADES.forEach(g=>{
     [['today','t'],['yest','y']].forEach(([d,f])=>{
@@ -486,511 +346,105 @@ function applyScan(){
   });
 }
 document.querySelectorAll('input[data-s]').forEach(i=>i.addEventListener('input',()=>{
-  const parts=i.dataset.s.split(':');S.scan[parts[0]][parts[1]][parts[2]]=i.value;
+  const [d,sd,k]=i.dataset.s.split(':');S.scan[d][sd][k]=i.value;
   applyScan();renderPumps();calc();
 }));
 
 const FAIL={
-  not_granted:'Permission was not given to read photos',
-  rate_limited:'Too many requests, try again later',
-  image_rejected:'A photo could not be used, try another',
-  refused:'A photo could not be read, try another',
-  invalid_json:'Could not understand the photo, try again with a clearer photo',
-  no_numbers:'No numbers found in the reply, try a clearer photo',
-  images_unavailable:'Photo reading is not available here',
-  no_key:'No API key saved yet',
-  bad_key:'API key was rejected — check the key and try again',
-  api_error:'The reading service returned an error',
-  ocr_unavailable:'The on-phone reader could not load — check your connection for the first download, then try again',
-  ocr_failed:'The on-phone reader could not read that photo — try a closer, clearer photo'
+  api_401:'Your Api Key Was Not Accepted',
+  api_429:'Too Many Requests, Try Again Soon',
+  api_529:'Service Is Busy, Try Again Soon',
+  bad_image:'That Photo Could Not Be Opened',
+  not_granted:'Permission Was Not Given To Read Photos',
+  rate_limited:'Too Many Requests, Try Again Later',
+  image_rejected:'A Photo Could Not Be Used, Try Another',
+  refused:'A Photo Could Not Be Read, Try Another',
+  invalid_json:'Could Not Understand The Photo, Try Again With A Clearer Photo',
+  no_numbers:'No Numbers Found In The Reply, Try A Clearer Photo',
+  images_unavailable:'Photo Reading Is Not Available Here'
 };
-function status(id,msg,err){const e=document.getElementById(id);if(!e)return;e.textContent=msg;e.className='stat'+(err?' err':'')}
+function status(id,msg,err){const e=document.getElementById(id);e.textContent=msg;e.className='stat'+(err?' err':'')}
 
 function promptFor(slot){
-  if(slot.startsWith('dip')){
-    if(slot==='dipc')
-      return 'The attached photo(s) show a fuel tank dip slip or tank gauge printout from a gas station (this one gives the closing quantity in each tank). Find the TC VOLUME (temperature-corrected volume) in litres for each tank: ultra = Ultra 94 (premium), regular = Regular (E-10), diesel = Diesel. Use the TC VOLUME only — if a tank shows both VOLUME and TC VOLUME, always use the TC VOLUME number for closing, not the plain VOLUME. Do not use water, ullage or capacity. Use null for anything you cannot read clearly. Reply with ONLY a JSON object like {"ultra":number|null,"regular":number|null,"diesel":number|null}. Numbers only, no commas, no other words.';
-    return 'The attached photo(s) show a fuel tank dip slip or tank gauge printout from a gas station (this one gives the total quantity in each tank). Find the product volume in litres for each tank: ultra = Ultra 94 (premium), regular = Regular (E-10), diesel = Diesel. Use the product volume, not water, not ullage and not capacity. Use null for anything you cannot read clearly. Reply with ONLY a JSON object like {"ultra":number|null,"regular":number|null,"diesel":number|null}. Numbers only, no commas, no other words.';
-  }
+  if(slot.startsWith('dip'))
+    return `The attached photo(s) show a fuel tank dip slip or tank gauge printout from a gas station${slot==='dipq'?' (this one gives the total quantity in each tank)':' (this one gives the closing quantity in each tank)'}. Find the TC VOLUME (temperature-compensated volume, printed as TC VOLUME or TC VOL) in litres for each tank: ultra = Ultra 94 (premium), regular = Regular (E-10), diesel = Diesel. Always use the TC VOLUME line, never the plain VOLUME line, and never water, ullage or capacity. If a tank has no TC VOLUME, use null. Use null for anything you cannot read clearly. Reply with ONLY a JSON object like {"ultra":number|null,"regular":number|null,"diesel":number|null}. Numbers only, no commas, no other words.`;
   const side=slot.endsWith('front')?'front':'back';
-  return 'The attached photos show the fuel pump totals (litres) for the '+side+' side of the pump island ('+(side==='front'?'8':'4')+' pumps). Different photos may show different pumps. Read the total litres for each grade: ultra = Ultra 94, super = Super Clean 91, plus = Midgrade or Plus, regular = Regular (E-10), diesel = Diesel. Add together every pump or hose that shows the same grade, but never count the same pump twice if it appears in more than one photo. Use null for any grade you cannot read clearly. Reply with ONLY a JSON object like {"ultra":number|null,"super":number|null,"plus":number|null,"regular":number|null,"diesel":number|null}. Numbers only, no commas, no other words.';
+  return `The attached photos show the fuel pump totals (litres) for the ${side} side of the pump island (${side==='front'?'8':'4'} pumps). Different photos may show different pumps. Read the total litres for each grade: ultra = Ultra 94, super = Super Clean 91, plus = Midgrade or Plus, regular = Regular (E-10), diesel = Diesel. Add together every pump or hose that shows the same grade, but never count the same pump twice if it appears in more than one photo. Use null for any grade you cannot read clearly. Reply with ONLY a JSON object like {"ultra":number|null,"super":number|null,"plus":number|null,"regular":number|null,"diesel":number|null}. Numbers only, no commas, no other words.`;
 }
 
-function parseReading(text){
-  const m=String(text||'').match(/\{[\s\S]*\}/);
-  if(!m){const e=new Error(String(text||'').slice(0,120)||'Empty reply');e.code='no_numbers';throw e}
-  try{return JSON.parse(m[0])}
-  catch(x){const e=new Error(String(text||'').slice(0,120));e.code='no_numbers';throw e}
-}
-function fileToDataUrl(file){
-  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not load photo'));r.readAsDataURL(file)});
-}
-async function fetchJson(url,opts,ms){
-  const ctl=('AbortController' in window)?new AbortController():null;
-  const t=ctl?setTimeout(()=>ctl.abort(),ms||120000):null;
-  try{
-    const resp=await fetch(url,Object.assign({},opts,ctl?{signal:ctl.signal}:{}));
-    let data=null;try{data=await resp.json()}catch(e){}
-    if(!resp.ok){
-      const msg=(data&&data.error&&(data.error.message||data.error.type))||('HTTP '+resp.status);
-      const e=new Error(String(msg).slice(0,140));
-      e.code=(resp.status===401||resp.status===403)?'bad_key':'api_error';
-      throw e;
-    }
-    return data;
-  }catch(e){
-    if(e&&e.name==='AbortError'){const x=new Error('Took too long');x.code='timeout';throw x}
-    throw e;
-  }finally{if(t)clearTimeout(t)}
-}
-/* ---------- on-device reading: OCR runs entirely on this phone ----------
-   The photo is handed to Tesseract.js in the browser. It is never uploaded:
-   no fetch, no API call, nothing leaves the device. The only network use is
-   the one-time download of the reader engine itself from the CDN above. */
-const OCR_WORDS={
-  ultra:['ultra','uitra','premium','prem'],
-  super:['super','supre','clean','supreme'],
-  plus:['midgrade','mid-grade','mid grade','plus','pius'],
-  regular:['regular','reguiar','reguar'],
-  diesel:['diesel','diese','diesei','diese1']
-};
-function ocrNumbers(str){
-  const out=[];
-  const re=/[0-9][0-9,]*\.?[0-9]*/g;let m;
-  while((m=re.exec(String(str||'')))!==null){
-    const n=parseFloat(m[0].replace(/,/g,''));
-    if(isFinite(n))out.push(n);
-  }
-  return out;
-}
-function plausibleVolume(nums){
-  // Drop grade numbers (87 / 91 / 94) and tiny fragments when a real total is present
-  const big=nums.filter(n=>n>=10&&n<=9999999&&n!==87&&n!==91&&n!==94);
-  return big.length?big:nums.filter(n=>n>=10&&n<=9999999);
-}
-function parseOcrText(text,slot){
-  const dip=slot.startsWith('dip');
-  const keys=dip?['ultra','regular','diesel']:SCAN_KEYS;
-  // OCR sometimes splits a thousands separator into a space: 1 234 567.89.
-  // Only join groups that fit that pattern (first group 1-3 digits, the rest
-  // exactly 3 each) so two separate totals on one line — e.g. a VOLUME and a
-  // TC VOLUME column like "5000 4950" — are not merged into one huge number.
-  const cleaned=String(text||'').replace(/\b\d{1,3}(?: \d{3})+(?:\.\d+)?\b/g,m=>m.replace(/ /g,''));
-  const lines=cleaned.split(/\r?\n/);
-  const found={}; // key -> array of values seen in this one photo
-  const push=(k,v)=>{if(v===null||v===undefined||!isFinite(v))return;(found[k]=found[k]||[]).push(v)};
-  const lineHits=line=>{
-    const low=' '+line.toLowerCase()+' ';
-    const hits=[];
-    keys.forEach(k=>{(OCR_WORDS[k]||[]).forEach(w=>{const idx=low.indexOf(w);if(idx>=0)hits.push({k:k,idx:idx})})});
-    hits.sort((a,b)=>a.idx-b.idx);
-    const uniq=[];hits.forEach(h=>{if(!uniq.find(u=>u.k===h.k))uniq.push(h)});
-    return uniq;
-  };
-  // Closing (dipc) must use TC VOLUME, not plain VOLUME, when the slip
-  // shows both. TC VOLUME = temperature-corrected volume.
-  const isClosing=slot==='dipc';
-  const lowAllEarly=cleaned.toLowerCase();
-  const isTcLine=line=>{const l=line.toLowerCase();return /\bt\s*\.?\s*c\b/.test(l)&&/vol/.test(l)};
-  const tcPresent=isClosing&&(/t\s*\.?\s*c\s*\.?\s*vol/.test(lowAllEarly)||/temperature corrected/.test(lowAllEarly));
-  const tcNums=line=>{
-    let ns=plausibleVolume(ocrNumbers(line));
-    if(ns.length>1)ns=ns.filter(n=>n!==15); // ignore the 15 in "TC VOLUME @ 15C"
-    const big=ns.filter(n=>n>=100);
-    return big.length?big:ns;
-  };
-  const tcNumberOnLine=line=>{
-    const low=line.toLowerCase();
-    const m=low.match(/t\s*\.?\s*c\s*\.?\s*vol(?:ume)?/);
-    if(!m)return null;
-    const rest=line.slice(m.index+m[0].length);
-    const ns=tcNums(rest);
-    return ns.length?ns[0]:null;
-  };
-  const tcResult={};
-  if(tcPresent){
-    // 1) A line that says TC VOLUME itself: its number belongs to the grade
-    // named on that line, or to the grade named most recently above it
-    // (slips list VOLUME then TC VOLUME under each tank heading).
-    let lastGrade=null;
-    lines.forEach(line=>{
-      const hits=lineHits(line);
-      if(hits.length===1)lastGrade=hits[0].k;
-      if(!isTcLine(line))return;
-      const v=tcNumberOnLine(line);
-      if(v===null||v===undefined)return;
-      const grade=hits.length?hits[0].k:lastGrade;
-      if(grade&&!(grade in tcResult))tcResult[grade]=v;
-    });
-    // 2) Column layout: a header naming both VOLUME and TC VOLUME, then each
-    // grade row carries both numbers — take the TC column, not the plain one.
-    let tcSecond=null;
-    lines.forEach(line=>{
-      const l=line.toLowerCase();
-      const vols=[];let p=l.indexOf('vol');while(p>=0){vols.push(p);p=l.indexOf('vol',p+3)}
-      if(vols.length<2)return;
-      const tcIdx=l.search(/t\s*\.?\s*c\b/);
-      if(tcIdx>=0)tcSecond=tcIdx>vols[0];
-    });
-    if(tcSecond!==null){
-      lines.forEach(line=>{
-        const hits=lineHits(line);
-        if(hits.length!==1||isTcLine(line))return;
-        const ns=tcNums(line);
-        if(ns.length>=2&&!(hits[0].k in tcResult))tcResult[hits[0].k]=ns[tcSecond?1:0];
-      });
-    }
-    // 3) TC VOLUME as a heading with the three numbers listed underneath it.
-    lines.forEach((line,i)=>{
-      if(!isTcLine(line)||tcNumberOnLine(line)!==null)return;
-      const block=[];
-      for(let j=i+1;j<lines.length&&block.length<keys.length;j++){
-        if(lineHits(lines[j]).length)break;
-        if(/vol/.test(lines[j].toLowerCase())&&!isTcLine(lines[j]))break;
-        const ns=tcNums(lines[j]);
-        if(ns.length)block.push(ns[ns.length-1]);
-      }
-      if(block.length===keys.length)keys.forEach((k,j)=>{if(!(k in tcResult))tcResult[k]=block[j]});
-    });
-  }
-  lines.forEach((line,i)=>{
-    const uniq=lineHits(line);
-    if(!uniq.length)return;
-    let nums=plausibleVolume(ocrNumbers(line));
-    if(uniq.length>1&&nums.length>=uniq.length){
-      // A row naming several grades with a number for each, in order
-      uniq.forEach((h,j)=>push(h.k,nums[j]));
-      return;
-    }
-    if(!nums.length){
-      // Pump displays and total slips often put the total on the line just
-      // above or just below its grade label — search those lines too, but
-      // never steal a number from a line that names another grade.
-      // For closing, a neighbouring TC VOLUME line wins over a plain VOLUME line.
-      const near=[],nearTc=[];
-      [i-1,i+1,i+2].forEach(j=>{
-        if(j>=0&&j<lines.length&&!lineHits(lines[j]).length){
-          near.push.apply(near,plausibleVolume(ocrNumbers(lines[j])));
-          if(tcPresent&&isTcLine(lines[j])){const v=tcNumberOnLine(lines[j]);if(v!==null)nearTc.push(v)}
-        }
-      });
-      nums=nearTc.length?nearTc:near;
-    }
-    if(!nums.length)return;
-    // A grade line that itself says TC VOLUME: use the TC number, not the max.
-    if(tcPresent&&isTcLine(line)){const v=tcNumberOnLine(line);if(v!==null){push(uniq[0].k,v);return}}
-    push(uniq[0].k,Math.max.apply(null,nums));
-  });
-  const result={};
-  Object.keys(found).forEach(k=>{
-    result[k]=dip?Math.max.apply(null,found[k]):found[k].reduce((a,b)=>a+b,0);
-  });
-  // TC VOLUME wins over plain VOLUME for every closing tank it was found for.
-  // Grades with no TC VOLUME found keep the plain-volume fallback above.
-  if(tcPresent)Object.keys(tcResult).forEach(k=>{result[k]=tcResult[k]});
-  if(Object.keys(result).length<keys.length){
-    // Column layout: every grade label was read, but the totals came out as
-    // a separate block of numbers — match them up in reading order.
-    const lowAll=cleaned.toLowerCase();
-    const allLabels=keys.every(k=>(OCR_WORDS[k]||[]).some(w=>lowAll.indexOf(w)>=0));
-    if(allLabels){
-      const all=plausibleVolume(ocrNumbers(cleaned)).filter(n=>n>=100);
-      if(all.length===keys.length)keys.forEach((k,j)=>{if(!(k in result))result[k]=all[j]});
-    }
-  }
-  if(!Object.keys(result).length&&dip){
-    // Slip with no label read clearly: three big numbers in reading order
-    // are most likely Ultra, Regular, Diesel top to bottom.
-    const all=plausibleVolume(ocrNumbers(cleaned));
-    if(all.length===3){result.ultra=all[0];result.regular=all[1];result.diesel=all[2]}
-  }
-  return result;
-}
-async function prepImageForOcr(file){
-  // Pump totals are usually seven-segment or LCD digits: upscaling plus a
-  // grayscale / contrast boost makes far more of them readable on-device.
-  try{
-    const bmp=await createImageBitmap(file);
-    const maxDim=Math.max(bmp.width,bmp.height);
-    if(!maxDim)return file;
-    const scale=Math.min(2,2600/maxDim);
-    const cv=document.createElement('canvas');
-    cv.width=Math.max(1,Math.round(bmp.width*scale));
-    cv.height=Math.max(1,Math.round(bmp.height*scale));
-    const ctx=cv.getContext('2d');
-    try{ctx.filter='grayscale(1) contrast(1.6) brightness(1.05)'}catch(e){}
-    ctx.drawImage(bmp,0,0,cv.width,cv.height);
-    if(bmp.close)try{bmp.close()}catch(e){}
-    return cv;
-  }catch(e){return file}
-}
-async function readGroupLocal(slot,imgs){
-  if(typeof Tesseract==='undefined'||!Tesseract.createWorker){
-    const e=new Error('Reader not loaded');e.code='ocr_unavailable';throw e;
-  }
-  const dip=slot.startsWith('dip');
-  const want=dip?3:SCAN_KEYS.length;
-  let worker=null;
-  try{worker=await Tesseract.createWorker('eng')}
-  catch(x){const e=new Error('Reader failed to start');e.code='ocr_unavailable';throw e}
-  const merged={};
-  try{
-    for(const f of imgs){
-      const src=await prepImageForOcr(f);
-      let parsed={};
-      try{
-        await worker.setParameters({tessedit_pageseg_mode:'6'});
-        const r1=await worker.recognize(src);
-        parsed=parseOcrText(r1&&r1.data?r1.data.text:'',slot);
-        if(Object.keys(parsed).length<want){
-          // Sparse-text pass: finds totals that sit alone on a pump display,
-          // which the block pass often skips entirely.
-          await worker.setParameters({tessedit_pageseg_mode:'11'});
-          const r2=await worker.recognize(src);
-          const p2=parseOcrText(r2&&r2.data?r2.data.text:'',slot);
-          Object.keys(p2).forEach(k=>{if(!(k in parsed))parsed[k]=p2[k]});
-        }
-      }catch(x){const e=new Error('OCR failed');e.code='ocr_failed';throw e}
-      Object.keys(parsed).forEach(k=>{
-        if(dip)merged[k]=parsed[k];
-        else merged[k]=(merged[k]||0)+parsed[k];
-      });
-    }
-  }finally{try{await worker.terminate()}catch(e){}}
-  if(!Object.keys(merged).length){const e=new Error('No numbers found');e.code='no_numbers';throw e}
-  return merged;
-}
-async function readGroupExternal(slot,imgs){
-  const cfg=getApiCfg();
-  if(!cfg||!cfg.key){const e=new Error('No API key saved');e.code='no_key';throw e}
-  const prompt=promptFor(slot);
-  if(cfg.provider==='gemini'){
-    // Google Gemini — free tier via AI Studio key (starts with AIza). No card needed.
-    const parts=[{text:prompt}];
-    for(const f of imgs){
-      const url=await fileToDataUrl(f);
-      parts.push({inline_data:{mime_type:(f&&f.type)||'image/jpeg',data:String(url).split(',')[1]||''}});
-    }
-    const data=await fetchJson('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(cfg.key),{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
-      body:JSON.stringify({contents:[{parts:parts}],generationConfig:{temperature:0,maxOutputTokens:800}})
-    });
-    let text='';
-    try{
-      const cand=data&&data.candidates&&data.candidates[0];
-      const ps=cand&&cand.content&&cand.content.parts;
-      if(Array.isArray(ps))text=ps.map(p=>p&&p.text?p.text:'').join(' ');
-    }catch(e){}
-    if(!text){const e=new Error('Empty reply from Gemini');e.code='no_numbers';throw e}
-    return parseReading(text);
-  }
-  if(cfg.provider==='openai'){
-    const content=[{type:'text',text:prompt}];
-    for(const f of imgs){content.push({type:'image_url',image_url:{url:await fileToDataUrl(f)}})}
-    const data=await fetchJson('https://api.openai.com/v1/chat/completions',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
-      body:JSON.stringify({model:'gpt-4o',max_tokens:600,messages:[{role:'user',content:content}]})
-    });
-    const text=data&&data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'';
-    return parseReading(text);
-  }
-  const content=[];
-  for(const f of imgs){
-    const url=await fileToDataUrl(f);
-    content.push({type:'image',source:{type:'base64',media_type:(f&&f.type)||'image/jpeg',data:String(url).split(',')[1]||''}});
-  }
-  content.push({type:'text',text:prompt});
-  const data=await fetchJson('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1024,messages:[{role:'user',content:content}]})
-  });
-  const text=data&&Array.isArray(data.content)?data.content.map(b=>b&&b.type==='text'?b.text:'').join(' '):'';
-  return parseReading(text);
-}
+/* ask Claude about a group of photos, then pull the JSON out of the reply */
 async function readGroup(slot,imgs){
-  if(useDeviceReading())return readGroupLocal(slot,imgs);
-  if(!SCAN_OK)return readGroupExternal(slot,imgs);
   let timer;
   const limit=new Promise((_,rej)=>{timer=setTimeout(()=>rej({code:'timeout',message:'Took too long'}),150000)});
   try{
-    const r=await Promise.race([SAMPLE(promptFor(slot),{images:imgs,modelTier:'default'}),limit]);
-    return parseReading((r&&r.text)||'');
+    const text=getKey()
+      ?await Promise.race([apiRead(promptFor(slot),imgs),limit])
+      :(((await Promise.race([SAMPLE(promptFor(slot),{images:imgs,modelTier:'default'}),limit]))||{}).text||'');
+    const m=text.match(/\{[\s\S]*\}/);
+    if(!m){const e=new Error(text.slice(0,120)||'Empty reply');e.code='no_numbers';throw e}
+    try{return JSON.parse(m[0])}
+    catch(x){const e=new Error(text.slice(0,120));e.code='no_numbers';throw e}
   }finally{clearTimeout(timer)}
 }
 
 async function handleFiles(slot,files){
   const dip=slot.startsWith('dip'),sid=dip?'dipStatus':'pumpStatus';
   if(!files.length)return;
-  const device=useDeviceReading();
-  if(!device&&!SCAN_OK&&!hasApiKey()){
-    status(sid,'Reading is set to the sent option but no key is saved. Switch reading to “On this phone” in section 4, add a key there, or open this page inside Muse.',true);
-    const card=document.getElementById('deviceCard');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
-    return;
-  }
+  if(!getKey()&&!SCAN_OK){status(sid,'Add Your Api Key At The Top To Read Photos.',true);return}
   const keys=dip?['ultra','regular','diesel']:SCAN_KEYS;
-  const per=device?1:Math.max(1,Math.min(4,(LIM&&LIM.images&&LIM.images.maxCount)||3));
+  const per=Math.max(1,Math.min(4,(LIM&&LIM.images&&LIM.images.maxCount)||3));
   const groups=[];for(let i=0;i<files.length;i+=per)groups.push(files.slice(i,i+per));
-  const sum={};let ok=0,filled=0,lastErr=null;
-  status(sid,files.length+' photo'+(files.length>1?'s':'')+' taken. '+(device?'Reading on this phone — photos stay here. The first read can take a little while...':'Reading'+(SCAN_OK?' through Claude':' with your '+providerName()+' key')+'...'));
+  const sum={};let ok=0,lastErr=null;
+  status(sid,`${files.length} Photo${files.length>1?'s':''} Selected. Reading...`);
   for(let i=0;i<groups.length;i++){
-    if(groups.length>1)status(sid,(device?'Reading on this phone — photo ':'Reading group ')+(i+1)+' of '+groups.length+'...');
+    if(groups.length>1)status(sid,`Reading Group ${i+1} Of ${groups.length}...`);
     try{
       const res=await readGroup(slot,groups[i]);
       let n=0;
       keys.forEach(k=>{const v=toNum(res[k]);if(v===null)return;sum[k]=dip?v:(sum[k]||0)+v;n++});
-      filled+=n;
       if(n)ok++;
       if(dip){
         Object.keys(sum).forEach(k=>{S.tank[k][slot==='dipq'?'total':'close']=String(sum[k])});renderTank();calc();
       }else{
-        const parts=slot.split(':');
-        Object.keys(sum).forEach(k=>{S.scan[parts[0]][parts[1]][k]=String(rnd(sum[k]))});
+        const [d,sd]=slot.split(':');
+        Object.keys(sum).forEach(k=>{S.scan[d][sd][k]=String(rnd(sum[k]))});
         syncScan();applyScan();renderPumps();calc();
       }
     }catch(e){lastErr=e}
   }
-  if(ok===groups.length)status(sid,device?('Done — filled '+filled+' number'+(filled===1?'':'s')+', read on this phone, nothing was sent anywhere. Please check the numbers.'):('Done — filled '+filled+' number'+(filled===1?'':'s')+'. Please check the numbers.'));
-  else if(ok>0)status(sid,'Filled '+filled+' number'+(filled===1?'':'s')+' from '+ok+' of '+groups.length+' photo sets — it missed the rest. Check the numbers, and type in any it missed.',true);
+  if(ok===groups.length)status(sid,'Done. Please Check The Numbers.');
+  else if(ok>0)status(sid,`Read ${ok} Of ${groups.length} Groups Of Photos. Check The Numbers.`,true);
   else{
     const c=lastErr&&lastErr.code,m=lastErr&&lastErr.message?String(lastErr.message).slice(0,100):'';
-    status(sid,(c==='timeout'?'Reading took too long, try fewer photos':(FAIL[c]||'Could not read the photos'))+(c?' ('+c+(m?': '+m:'')+')':''),true);
+    status(sid,(c==='timeout'?'Reading Took Too Long, Try Fewer Photos':(FAIL[c]||'Could Not Read The Photos'))+(c?` (${c}${m?': '+m:''})`:''),true);
   }
 }
-
-/* ---------- camera: open the system / rear camera, not the gallery ---------- */
 const PICKER=document.getElementById('picker');
 let PICK_SLOT=null;
-const SLOT_LABELS={
-  'today:front':'Today — Front Side','today:back':'Today — Back Side',
-  'yest:front':'Yesterday — Front Side','yest:back':'Yesterday — Back Side',
-  'dipq':'Dip Slip — Quantity','dipc':'Dip Slip — Closing'
-};
-const camEl=document.getElementById('cam');
-const camVideo=document.getElementById('camVideo');
-const camCanvas=document.getElementById('camCanvas');
-const camThumbs=document.getElementById('camThumbs');
-const camMsg=document.getElementById('camMsg');
-const camReadBtn=document.getElementById('camRead');
-let camStream=null, camSlot=null, camShots=[]; // camShots: {file, url}
-
-function camSetMsg(msg,err){camMsg.textContent=msg||'';camMsg.className='cam-msg'+(err?' err':'')}
-function renderThumbs(){
-  camThumbs.innerHTML='';
-  if(!camShots.length){camThumbs.innerHTML='<span class="cam-count">No photos yet</span>'}
-  else{
-    camShots.forEach(s=>{const im=document.createElement('img');im.src=s.url;im.alt='Captured photo';camThumbs.appendChild(im)});
-    const c=document.createElement('span');c.className='cam-count';c.textContent=camShots.length+' photo'+(camShots.length>1?'s':'');camThumbs.appendChild(c);
-  }
-  camReadBtn.disabled=!camShots.length;
-  camReadBtn.textContent=camShots.length?('Read Photos ('+camShots.length+')'):'Read Photos';
+let USE_CAM=true;
+function setSource(){
+  if(USE_CAM)PICKER.setAttribute('capture','environment');else PICKER.removeAttribute('capture');
+  document.getElementById('srcToggle').textContent=USE_CAM?'Source: Camera':'Source: Gallery';
 }
-function stopStream(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null} try{camVideo.srcObject=null}catch(e){}}
-function closeCamera(){
-  stopStream();camEl.hidden=true;
-  camShots.forEach(s=>{try{URL.revokeObjectURL(s.url)}catch(e){}});camShots=[];
-  document.getElementById('camFallback').hidden=true;camVideo.hidden=false;
-  document.getElementById('camMainActions').style.display='';
-}
-
-function openSystemPicker(slot){
-  // capture="environment" on the input makes phones open the camera app, not the gallery
-  PICK_SLOT=slot;PICKER.value='';PICKER.click();
-}
-
-function setCamMode(mode){
-  const fb=document.getElementById('camFallback');
-  const main=document.getElementById('camMainActions');
-  if(mode==='fallback'){camVideo.hidden=true;fb.hidden=false;main.style.display='none'}
-  else{camVideo.hidden=false;fb.hidden=true;main.style.display=''}
-}
-async function openCamera(slot){
-  camSlot=slot;camShots=[];renderThumbs();camSetMsg('');
-  document.getElementById('camTitle').textContent=SLOT_LABELS[slot]||'Take photo';
-  // Prefer the live rear camera inside the page
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-    // Show the overlay right away, so the tap always does something visible
-    // even while the browser is still asking for permission.
-    setCamMode('live');camEl.hidden=false;camSetMsg('Starting…');
-    try{
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-      camVideo.srcObject=camStream;
-      const p=camVideo.play&&camVideo.play();if(p&&p.catch)p.catch(()=>{});
-      camSetMsg('');
-      return;
-    }catch(e){
-      // Blocked or unavailable (permission denied, in-app browser, preview
-      // frame). A picker click issued now — after the await, outside the
-      // original tap — is silently ignored by many phones, which is why
-      // nothing opened at all. So show a fallback panel whose "Take a Photo"
-      // button is tapped directly (a fresh gesture the browser honours),
-      // and also try the automatic route once for browsers that allow it.
-      setCamMode('fallback');
-      camSetMsg('The live view could not start on this device.',true);
-      openSystemPicker(slot);
-      return;
-    }
-  }
-  openSystemPicker(slot);
-}
-
-document.getElementById('camClose').addEventListener('click',closeCamera);
-/* Fallback panel buttons: these run synchronously inside a real tap, so the
-   picker click counts as a user gesture and the camera app actually opens. */
-document.getElementById('camOpenApp').addEventListener('click',()=>{
-  const slot=camSlot;closeCamera();openSystemPicker(slot);
-});
-document.getElementById('camGallery2').addEventListener('click',()=>{
-  const slot=camSlot;closeCamera();
-  PICKER.removeAttribute('capture');openSystemPicker(slot);
-  setTimeout(()=>PICKER.setAttribute('capture','environment'),600);
-});
-document.getElementById('camGallery').addEventListener('click',()=>{
-  const slot=camSlot;closeCamera();
-  // Temporarily lift capture so the user really gets the gallery this time
-  PICKER.removeAttribute('capture');openSystemPicker(slot);
-  setTimeout(()=>PICKER.setAttribute('capture','environment'),600);
-});
-document.getElementById('camCapture').addEventListener('click',()=>{
-  if(!camStream){camSetMsg('Not running.',true);return}
-  const w=camVideo.videoWidth,h=camVideo.videoHeight;
-  if(!w||!h){camSetMsg('Still starting — try again in a second.',true);return}
-  // Cap the long edge so uploads stay fast and readable
-  const scale=Math.min(1,1920/Math.max(w,h));
-  camCanvas.width=Math.round(w*scale);camCanvas.height=Math.round(h*scale);
-  camCanvas.getContext('2d').drawImage(camVideo,0,0,camCanvas.width,camCanvas.height);
-  camCanvas.toBlob(blob=>{
-    if(!blob){camSetMsg('Could not capture that photo — try again.',true);return}
-    const file=new File([blob],'dip-'+(camSlot||'photo').replace(/:/g,'-')+'-'+(camShots.length+1)+'.jpg',{type:'image/jpeg'});
-    camShots.push({file:file,url:URL.createObjectURL(blob)});
-    renderThumbs();camSetMsg('Photo '+camShots.length+' taken.');
-  },'image/jpeg',0.92);
-});
-camReadBtn.addEventListener('click',()=>{
-  const slot=camSlot,files=camShots.map(s=>s.file);
-  closeCamera();
-  if(slot&&files.length)handleFiles(slot,files);
-});
-
-document.querySelectorAll('button[data-pick]').forEach(b=>b.addEventListener('click',()=>{openCamera(b.dataset.pick)}));
+document.getElementById('srcToggle').onclick=()=>{USE_CAM=!USE_CAM;setSource()};
+setSource();
+document.querySelectorAll('button[data-pick]').forEach(b=>b.addEventListener('click',()=>{
+  PICK_SLOT=b.dataset.pick;PICKER.value='';PICKER.click();
+}));
 PICKER.addEventListener('change',()=>{
   const files=Array.from(PICKER.files||[]),slot=PICK_SLOT;
-  PICKER.setAttribute('capture','environment');
-  if(!camEl.hidden)closeCamera();
   if(!files.length||!slot)return;
-  status(slot.startsWith('dip')?'dipStatus':'pumpStatus',files.length+' photo'+(files.length>1?'s':'')+' selected');
+  status(slot.startsWith('dip')?'dipStatus':'pumpStatus',`${files.length} Photo${files.length>1?'s':''} Uploaded`);
   setTimeout(()=>{handleFiles(slot,files)},50);
 });
 
 /* ---------- actions ---------- */
 function report(){
   const L=['DIP BOOK','','SALES (LITRES)'];
-  GRADES.forEach(g=>L.push(g.n+': '+fmt(R.sold[g.k])));
-  L.push('','Grand Total - Ultra 94: '+fmt(R.grand.ultra)+' | Regular: '+fmt(R.grand.regular)+' | Diesel: '+fmt(R.grand.diesel),'','TANKS');
+  GRADES.forEach(g=>L.push(`${g.n}: ${fmt(R.sold[g.k])}`));
+  L.push('',`Grand Total - Ultra 94: ${fmt(R.grand.ultra)} | Regular: ${fmt(R.grand.regular)} | Diesel: ${fmt(R.grand.diesel)}`,'','TANKS');
   TANKS.forEach(t=>{const r=R.tank[t.k];
-    L.push(t.n+': Total '+fmt(r.l4)+' − Sales '+fmt(r.l5)+' = Balance '+fmt(r.l6)+(r.l8===null?'':' | Closing '+fmt(num(S.tank[t.k].close))+' | Over/Short '+sgn(r.l8)+' | Cumulative '+(r.l10===null?'':sgn(r.l10))))});
+    L.push(`${t.n}: Total ${fmt(r.l4)} − Sales ${fmt(r.l5)} = Balance ${fmt(r.l6)}`+(r.l8===null?'':` | Closing ${fmt(num(S.tank[t.k].close))} | Over/Short ${sgn(r.l8)} | Cumulative ${r.l10===null?'':sgn(r.l10)}`))});
   return L.join('\n');
 }
 document.getElementById('report').onclick=async()=>{
@@ -1000,72 +454,10 @@ document.getElementById('report').onclick=async()=>{
 };
 document.getElementById('reset').onclick=()=>{S=blank();init();window.scrollTo(0,0)};
 
-/* ---------- API key setup + portable download ---------- */
-document.getElementById('apiSave').addEventListener('click',()=>{
-  const provider=document.getElementById('apiProvider').value;
-  const typed=document.getElementById('apiKey').value.trim();
-  const existing=getApiCfg();
-  const key=typed||(existing&&existing.provider===provider?existing.key:'');
-  if(!key){apiStatusMsg('Paste your API key first, then tap Save Key.',true);return}
-  try{localStorage.setItem(API_STORE,JSON.stringify({provider:provider,key:key}))}catch(e){apiStatusMsg('Could not save the key on this device.',true);return}
-  refreshApiUI();refreshScanAvailability();
-  apiStatusMsg('Key saved on this device. Photo reading now works anywhere with your '+providerLabel(provider)+' key.'+(provider==='gemini'?' Remember to set “Where photos are read” above to “Sent to a reading service” to use it.':''));
-});
-document.getElementById('apiClear').addEventListener('click',()=>{
-  try{localStorage.removeItem(API_STORE)}catch(e){}
-  document.getElementById('apiKey').value='';
-  document.getElementById('apiKey').placeholder='Paste API key';
-  refreshApiUI();refreshScanAvailability();
-  apiStatusMsg(SCAN_OK?'Key removed. Photos still read automatically inside Muse.':'Key removed. Add a key so photos can read outside Muse too.');
-});
-document.getElementById('apiProvider').addEventListener('change',()=>{refreshApiUI()});
-document.getElementById('readMode').addEventListener('change',e=>{
-  try{localStorage.setItem(MODE_STORE,e.target.value)}catch(x){}
-  refreshApiUI();refreshScanAvailability();
-});
-document.getElementById('apiTest').addEventListener('click',async()=>{
-  const provider=document.getElementById('apiProvider').value;
-  const typed=document.getElementById('apiKey').value.trim();
-  const existing=getApiCfg();
-  const key=typed||(existing?existing.key:'');
-  if(!key){apiStatusMsg('Paste your API key first, then tap Test Key.',true);return}
-  apiStatusMsg('Testing key...');
-  try{
-    if(provider==='gemini'){
-      await fetchJson('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{
-        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
-        body:JSON.stringify({contents:[{parts:[{text:'Reply with ONLY this JSON: {"ok":1}'}]}],generationConfig:{temperature:0,maxOutputTokens:20}})
-      },60000);
-    }else if(provider==='openai'){
-      await fetchJson('https://api.openai.com/v1/chat/completions',{
-        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
-        body:JSON.stringify({model:'gpt-4o',max_tokens:5,messages:[{role:'user',content:'Reply with OK'}]})
-      },60000);
-    }else{
-      await fetchJson('https://api.anthropic.com/v1/messages',{
-        method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:5,messages:[{role:'user',content:'Reply with OK'}]})
-      },60000);
-    }
-    apiStatusMsg('Key works — photo reading is ready anywhere. Tap Save Key to keep it on this device.');
-  }catch(e){
-    apiStatusMsg((FAIL[e&&e.code]||'Could not test the key')+(e&&e.message?' ('+String(e.message).slice(0,100)+')':''),true);
-  }
-});
-document.getElementById('download').addEventListener('click',()=>{
-  const html='<!doctype html>\n'+document.documentElement.outerHTML;
-  const blob=new Blob([html],{type:'text/html'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='dip-book.html';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>{try{URL.revokeObjectURL(a.href)}catch(e){}},2000);
-});
-
 function init(){
   document.getElementById('bPlus').value=S.blend.plus;
   document.getElementById('bSuper').value=S.blend.super;
   syncScan();renderPumps();renderTank();calc();document.getElementById('out').hidden=true;
-  refreshApiUI();
 }
 document.getElementById('bPlus').addEventListener('input',e=>{S.blend.plus=e.target.value;calc()});
 document.getElementById('bSuper').addEventListener('input',e=>{S.blend.super=e.target.value;calc()});
